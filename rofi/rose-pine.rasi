@@ -1,0 +1,109 @@
+* {
+    bg: #191724ff;
+    bg-alt: #1f1d2eff;
+    fg: #e0def4ff;
+    fg-muted: #908caaff;
+    accent: #31748fff;
+    accent-light: #9ccfd8ff;
+    urgent: #eb6f92ff;
+
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0;
+    padding: 0;
+}
+
+window {
+    width: 540px;
+    border: 2px;
+    border-color: @accent;
+    border-radius: 10px;
+    background-color: @bg;
+    padding: 12px;
+}
+
+mainbox {
+    spacing: 10px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border-radius: 8px;
+    padding: 10px 14px;
+    spacing: 10px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent-light;
+}
+
+entry {
+    text-color: @fg;
+    cursor: text;
+    placeholder: "Search...";
+    placeholder-color: @fg-muted;
+}
+
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: false;
+    scrollbar: false;
+    border: 0;
+    spacing: 4px;
+}
+
+element {
+    padding: 8px 12px;
+    border-radius: 6px;
+    spacing: 10px;
+    cursor: pointer;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @bg-alt;
+    text-color: @fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @bg-alt;
+    text-color: @accent-light;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @bg-alt;
+    text-color: @urgent;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color: @fg;
+}
+
+element selected.active {
+    background-color: @accent-light;
+    text-color: @bg;
+}
+
+element selected.urgent {
+    background-color: @urgent;
+    text-color: @bg;
+}
+
+element-icon {
+    background-color: transparent;
+    size: 20px;
+    cursor: inherit;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

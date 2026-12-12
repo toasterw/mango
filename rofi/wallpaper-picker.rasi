@@ -1,0 +1,46 @@
+@import "rose-pine.rasi"
+
+window {
+    width: calc(920px min 90%);
+    padding: 14px;
+}
+
+mainbox {
+    spacing: 12px;
+}
+
+entry {
+    placeholder: "Search wallpapers...";
+}
+
+listview {
+    columns: 3;
+    lines: 2;
+    fixed-height: false;
+    fixed-columns: true;
+    flow: horizontal;
+    spacing: 12px;
+}
+
+element {
+    orientation: vertical;
+    padding: 8px;
+    border-radius: 8px;
+    spacing: 4px;
+}
+
+element normal.normal,
+element alternate.normal {
+    text-color: @fg-muted;
+}
+
+element-icon {
+    size: 256px;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+element-text {
+    font: "Noto Sans 9";
+    horizontal-align: 0.5;
+}

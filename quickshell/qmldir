@@ -1,0 +1,3 @@
+singleton Theme 1.0 Theme.qml
+singleton BrightnessService 1.0 BrightnessService.qml
+Bar 1.0 Bar.qml

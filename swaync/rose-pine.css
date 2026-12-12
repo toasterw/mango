@@ -1,0 +1,306 @@
+:root {
+  --rp-base: #191724;
+  --rp-surface: #1f1d2e;
+  --rp-overlay: #26233a;
+  --rp-border: #524f67;
+  --rp-muted: #6e6a86;
+  --rp-subtle: #908caa;
+  --rp-text: #e0def4;
+  --rp-love: #eb6f92;
+  --rp-rose: #ebbcba;
+  --rp-pine: #31748f;
+  --rp-foam: #9ccfd8;
+
+  --cc-bg: var(--rp-base);
+  --noti-border-color: var(--rp-border);
+  --noti-bg: 25, 23, 36;
+  --noti-bg-alpha: 1;
+  --noti-bg-darker: var(--rp-surface);
+  --noti-bg-hover: var(--rp-overlay);
+  --noti-bg-focus: rgba(49, 116, 143, 0.25);
+  --noti-close-bg: var(--rp-love);
+  --noti-close-bg-hover: var(--rp-rose);
+  --text-color: var(--rp-text);
+  --text-color-disabled: var(--rp-subtle);
+  --bg-selected: var(--rp-pine);
+  --notification-icon-size: 64px;
+  --notification-app-icon-size: calc(var(--notification-icon-size) / 3);
+  --notification-group-icon-size: 32px;
+  --border: 1px solid var(--rp-border);
+  --border-radius: 8px;
+  --font-size-body: 13px;
+  --font-size-summary: 14px;
+}
+
+notificationwindow,
+blankwindow,
+.blank-window,
+.floating-notifications {
+  background: transparent;
+  font-family: "Noto Sans", sans-serif;
+  color: var(--rp-text);
+}
+
+.floating-notifications .notification-row {
+  padding: 8px 12px;
+}
+
+.notification-row {
+  background: none;
+  outline: none;
+}
+
+.notification-row:focus {
+  background: var(--noti-bg-focus);
+}
+
+.notification-row .notification-background {
+  padding: 4px 0;
+}
+
+.notification-row .notification-background .notification {
+  border-radius: var(--border-radius);
+  background-color: var(--rp-base);
+  color: var(--rp-text);
+  border: var(--border);
+  padding: 6px;
+  box-shadow: none;
+}
+
+.notification-row .notification-background .notification.critical {
+  border-color: var(--rp-love);
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 6px;
+  margin: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--rp-text);
+  border-radius: var(--border-radius);
+  transition: background-color 150ms ease-in-out;
+}
+
+.notification-row .notification-background .notification .notification-default-action:hover {
+  background-color: var(--rp-overlay);
+}
+
+.notification-row .notification-background .notification .notification-content {
+  background: transparent;
+  color: var(--rp-text);
+}
+
+.notification-row .notification-background .notification .notification-content .image {
+  -gtk-icon-size: var(--notification-icon-size);
+  border-radius: 6px;
+  margin: 4px;
+}
+
+.notification-row .notification-background .notification .notification-content .app-icon {
+  -gtk-icon-size: var(--notification-app-icon-size);
+  margin: 6px;
+}
+
+.notification-row .notification-background .notification .notification-content .text-box .summary {
+  font-size: var(--font-size-summary);
+  font-weight: bold;
+  color: var(--rp-text);
+}
+
+.notification-row .notification-background .notification .notification-content .text-box .time {
+  font-size: 12px;
+  color: var(--rp-subtle);
+  margin-right: 28px;
+}
+
+.notification-row .notification-background .notification .notification-content .text-box .body {
+  font-size: var(--font-size-body);
+  color: var(--rp-subtle);
+}
+
+.notification-row .notification-background .notification .notification-alt-actions {
+  background: none;
+  padding: 4px 0 0 0;
+}
+
+.notification-row .notification-background .notification .notification-action {
+  margin: 4px;
+  padding: 0;
+}
+
+.notification-row .notification-background .notification .notification-action > button {
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-height: 28px;
+  color: var(--rp-text);
+  background-color: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  box-shadow: none;
+  transition: background-color 150ms ease-in-out;
+}
+
+.notification-row .notification-background .notification .notification-action > button:hover {
+  background-color: var(--rp-overlay);
+}
+
+.notification-row .notification-background .notification .notification-action > button:active {
+  background-color: var(--rp-pine);
+}
+
+.notification-row .notification-background .close-button {
+  margin: 8px;
+  padding: 0;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 6px;
+  color: var(--rp-base);
+  background-color: var(--rp-love);
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+  transition: background-color 150ms ease-in-out, color 150ms ease-in-out;
+}
+
+.notification-row .notification-background .close-button:hover {
+  color: var(--rp-base);
+  background-color: var(--rp-rose);
+}
+
+.notification-row .notification-background .close-button:active {
+  color: var(--rp-base);
+  background-color: var(--rp-text);
+}
+
+.control-center {
+  font-family: "Noto Sans", sans-serif;
+  border-radius: var(--border-radius);
+  margin: 12px;
+  padding: 12px;
+  background-color: var(--rp-base);
+  color: var(--rp-text);
+  border: var(--border);
+}
+
+.control-center .control-center-list {
+  background: transparent;
+}
+
+.control-center .control-center-list-placeholder {
+  color: var(--rp-subtle);
+  opacity: 0.7;
+}
+
+.control-center .notification-row .notification-background .notification {
+  background-color: var(--rp-surface);
+}
+
+.control-center .notification-row .notification-background .notification .notification-action > button {
+  background-color: var(--rp-overlay);
+}
+
+.control-center .notification-row .notification-background .notification .notification-action > button:hover {
+  background-color: var(--rp-border);
+}
+
+.notification-group .notification-group-headers,
+.notification-group .notification-group-buttons {
+  margin: 4px 8px;
+  color: var(--rp-text);
+}
+
+.notification-group .notification-group-headers .notification-group-icon {
+  color: var(--rp-foam);
+  -gtk-icon-size: var(--notification-group-icon-size);
+}
+
+.widget {
+  margin: 6px 0;
+  padding: 4px;
+}
+
+.widget-title > label,
+.widget-inhibitors > label {
+  color: var(--rp-foam);
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.widget-title > button,
+.widget-inhibitors > button {
+  border-radius: 6px;
+  color: var(--rp-text);
+  background-color: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  padding: 6px 10px;
+  box-shadow: none;
+  transition: background-color 150ms ease-in-out;
+}
+
+.widget-title > button:hover,
+.widget-inhibitors > button:hover {
+  background-color: var(--rp-overlay);
+}
+
+.widget-title > button:active,
+.widget-inhibitors > button:active {
+  background-color: var(--rp-pine);
+}
+
+.widget-dnd {
+  color: var(--rp-subtle);
+}
+
+.widget-dnd label {
+  color: var(--rp-subtle);
+  font-size: 14px;
+}
+
+.widget-dnd switch {
+  border-radius: 6px;
+  background: var(--rp-overlay);
+  border: 1px solid var(--rp-border);
+  min-width: 44px;
+  min-height: 24px;
+}
+
+.widget-dnd switch:checked {
+  background: var(--rp-pine);
+  border-color: var(--rp-pine);
+}
+
+.widget-dnd switch slider {
+  background: var(--rp-muted);
+  border-radius: 4px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 2px;
+  transition: background-color 150ms ease-in-out;
+}
+
+.widget-dnd switch:checked slider {
+  background: var(--rp-text);
+}
+
+progressbar,
+progress,
+trough {
+  border-radius: 4px;
+}
+
+.notification.critical progress {
+  background-color: var(--rp-love);
+}
+
+.notification.low progress,
+.notification.normal progress {
+  background-color: var(--rp-foam);
+}
+
+trough {
+  background-color: var(--rp-surface);
+}
+
+.control-center trough {
+  background-color: var(--rp-overlay);
+}
