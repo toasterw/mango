@@ -17,6 +17,7 @@ window#osd image {
 window#osd image,
 window#osd label {
   color: #e0def4;
+  font-family: "Noto Sans", sans-serif;
 }
 
 window#osd progressbar:disabled,
@@ -24,23 +25,34 @@ window#osd image:disabled {
   opacity: 0.5;
 }
 
-window#osd progressbar {
+window#osd progressbar,
+window#osd segmentedprogress {
   min-height: 6px;
   border-radius: 999px;
   background: transparent;
   border: none;
 }
 
-window#osd trough {
+window#osd trough,
+window#osd segment {
   min-height: inherit;
   border-radius: inherit;
   border: none;
   background: #26233a;
 }
 
-window#osd progress {
+window#osd progress,
+window#osd segment.active {
   min-height: inherit;
   border-radius: inherit;
   border: none;
   background: #31748f;
+}
+
+window#osd segment {
+  margin-left: 8px;
+}
+
+window#osd segment:first-child {
+  margin-left: 0;
 }

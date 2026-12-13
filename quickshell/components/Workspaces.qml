@@ -49,13 +49,28 @@ RowLayout {
         }
     }
 
-    onScreenNameChanged: {
+    property bool _completed: false
+    property bool _restarting: false
+
+    function restartWatcher() {
         retryTimer.stop()
+        _restarting = true
         tagWatcher.running = false
         if (root.screenName !== "") {
             tagWatcher.command = ["mmsg", "watch", "tags", root.screenName]
             tagWatcher.running = true
         }
+        _restarting = false
+    }
+
+    Component.onCompleted: {
+        _completed = true
+        restartWatcher()
+    }
+
+    onScreenNameChanged: {
+        if (_completed)
+            restartWatcher()
     }
 
     Timer {
@@ -72,12 +87,13 @@ RowLayout {
 
     Process {
         id: tagWatcher
-        running: root.screenName !== ""
-        command: ["mmsg", "watch", "tags", root.screenName]
 
-        onExited: {
-            if (root.screenName !== "")
+        onRunningChanged: {
+            if (running) {
+                retryTimer.stop()
+            } else if (!root._restarting && root.screenName !== "") {
                 retryTimer.restart()
+            }
         }
 
         stdout: SplitParser {

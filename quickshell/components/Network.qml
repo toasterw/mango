@@ -110,8 +110,8 @@ Item {
             text: root.iconText
             font.pixelSize: Theme.iconSize
             color: root.popupOpen
-                ? ((root.wiredConnected || root.activeWifiNetwork) ? Theme.accentLight : Theme.fg)
-                : ((root.wiredConnected || root.activeWifiNetwork) ? Theme.accent : Theme.fgMuted)
+                ? ((root.wiredConnected || (Networking.wifiEnabled && root.activeWifiNetwork)) ? Theme.accentLight : Theme.fg)
+                : ((root.wiredConnected || (Networking.wifiEnabled && root.activeWifiNetwork)) ? Theme.accent : Theme.fgMuted)
         }
 
         StyledText {

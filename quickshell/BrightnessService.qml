@@ -16,6 +16,7 @@ Singleton {
 
     // Internal mutable state (not bound by UI)
     property bool _refreshQueued: false
+    property string _activeWriteId: ""
     property var _pendingWrites: ({})
 
     readonly property ListModel monitors: ListModel {}
@@ -60,7 +61,7 @@ Singleton {
     function syncBacklightFromSysfs(rawText) {
         if (backlightDevice === "" || backlightMax <= 0)
             return
-        if (writeProc.running || Object.prototype.hasOwnProperty.call(_pendingWrites, backlightDevice))
+        if (_activeWriteId === backlightDevice || Object.prototype.hasOwnProperty.call(_pendingWrites, backlightDevice))
             return
         var cur = parseInt((rawText || "").trim(), 10)
         if (isNaN(cur))
@@ -149,6 +150,7 @@ Singleton {
             var raw = Math.max(0, Math.min(mon.maxValue, Math.round(pct * mon.maxValue / 100)))
             writeProc.command = ["ddcutil", "--bus", mon.monId, "setvcp", "10", String(raw)]
         }
+        _activeWriteId = mon.monId
         writeProc.running = true
     }
 
@@ -326,7 +328,7 @@ Singleton {
         onRunningChanged: {
             if (!running) {
                 service.initialized = true
-                if (service.hasPendingWrites())
+                if (service.hasPendingWrites() && !applyDebounce.running)
                     service.flushNextWrite()
             }
         }
@@ -384,8 +386,10 @@ Singleton {
     Process {
         id: writeProc
         onRunningChanged: {
-            if (!running)
+            if (!running) {
+                service._activeWriteId = ""
                 service.flushNextWrite()
+            }
         }
     }
 

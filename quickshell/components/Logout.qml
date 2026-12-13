@@ -127,7 +127,7 @@ Item {
 
             Component.onCompleted: {
                 Qt.callLater(function() {
-                    if (root.popupOpen)
+                    if (actionsCol && root.popupOpen)
                         actionsCol.forceActiveFocus()
                 })
             }

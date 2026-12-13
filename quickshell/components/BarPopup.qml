@@ -20,7 +20,7 @@ Item {
     readonly property alias window: loader.item
 
     readonly property int computedRightMargin: {
-        if (!barWindow || !anchorItem)
+        if (!open || !barWindow || !anchorItem)
             return 8
         var bw = barWindow.width
         // Touch reactive geometry properties so margin recalculates if bar or sibling pills resize
@@ -77,6 +77,7 @@ Item {
                     id: contentLoader
                     anchors.fill: parent
                     anchors.margins: 12
+                    focus: root.exclusiveFocus
                     sourceComponent: root.contentComponent
                 }
             }

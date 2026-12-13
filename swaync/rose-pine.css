@@ -86,35 +86,36 @@ blankwindow,
   background-color: var(--rp-overlay);
 }
 
-.notification-row .notification-background .notification .notification-content {
+.notification-row .notification-background .notification .notification-default-action .notification-content {
   background: transparent;
   color: var(--rp-text);
 }
 
-.notification-row .notification-background .notification .notification-content .image {
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
   -gtk-icon-size: var(--notification-icon-size);
   border-radius: 6px;
   margin: 4px;
 }
 
-.notification-row .notification-background .notification .notification-content .app-icon {
+.notification-row .notification-background .notification .notification-default-action .notification-content .app-icon {
   -gtk-icon-size: var(--notification-app-icon-size);
   margin: 6px;
 }
 
-.notification-row .notification-background .notification .notification-content .text-box .summary {
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
   font-size: var(--font-size-summary);
   font-weight: bold;
   color: var(--rp-text);
 }
 
-.notification-row .notification-background .notification .notification-content .text-box .time {
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
   font-size: 12px;
+  font-weight: normal;
   color: var(--rp-subtle);
   margin-right: 28px;
 }
 
-.notification-row .notification-background .notification .notification-content .text-box .body {
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
   font-size: var(--font-size-body);
   color: var(--rp-subtle);
 }
@@ -148,7 +149,7 @@ blankwindow,
   background-color: var(--rp-pine);
 }
 
-.notification-row .notification-background .close-button {
+.close-button {
   margin: 8px;
   padding: 0;
   min-width: 24px;
@@ -162,12 +163,12 @@ blankwindow,
   transition: background-color 150ms ease-in-out, color 150ms ease-in-out;
 }
 
-.notification-row .notification-background .close-button:hover {
+.close-button:hover {
   color: var(--rp-base);
   background-color: var(--rp-rose);
 }
 
-.notification-row .notification-background .close-button:active {
+.close-button:active {
   color: var(--rp-base);
   background-color: var(--rp-text);
 }
@@ -193,6 +194,10 @@ blankwindow,
 
 .control-center .notification-row .notification-background .notification {
   background-color: var(--rp-surface);
+}
+
+.control-center .control-center-list .notification .notification-action:hover {
+  background-color: transparent;
 }
 
 .control-center .notification-row .notification-background .notification .notification-action > button {

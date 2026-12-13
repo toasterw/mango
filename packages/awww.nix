@@ -1,8 +1,7 @@
 {
   pkgs,
   rofi,
-}:
-let
+}: let
   gridTheme = "${../rofi}/wallpaper-picker.rasi";
 
   thumbKeyHelper = ''
@@ -78,12 +77,24 @@ let
     ];
     text = ''
       run_thumbs=1
-      if [[ "''${1:-}" == "--no-thumbs" ]]; then
-        run_thumbs=0
-      fi
+      run_restore=1
+      for arg in "$@"; do
+        case "$arg" in
+          --no-thumbs)
+            run_thumbs=0
+            ;;
+          --no-restore)
+            run_restore=0
+            ;;
+          *)
+            printf 'awww-start: unknown option: %s\n' "$arg" >&2
+            exit 1
+            ;;
+        esac
+      done
 
       if ! awww query >/dev/null 2>&1; then
-        awww-daemon >/dev/null 2>&1 &
+        awww-daemon --no-cache </dev/null >/dev/null 2>&1 &
         for ((i = 0; i < 50; i++)); do
           if awww query >/dev/null 2>&1; then
             break
@@ -92,19 +103,26 @@ let
         done
       fi
 
-      restored=0
-      if awww restore >/dev/null 2>&1; then
-        query_out=$(awww query 2>/dev/null || true)
-        if [[ "$query_out" == *"image:"* ]]; then
-          restored=1
-        fi
+      if ! awww query >/dev/null 2>&1; then
+        printf 'awww-start: timed out waiting for awww-daemon\n' >&2
+        exit 1
       fi
-      if (( restored == 0 )); then
-        awww clear 191724
+
+      if (( run_restore == 1 )); then
+        restored=0
+        if awww restore >/dev/null 2>&1; then
+          query_out=$(awww query 2>/dev/null || true)
+          if [[ "$query_out" == *"image:"* ]]; then
+            restored=1
+          fi
+        fi
+        if (( restored == 0 )); then
+          awww clear 191724
+        fi
       fi
 
       if (( run_thumbs == 1 )); then
-        nice -n 19 wallpaper-thumbs >/dev/null 2>&1 &
+        nice -n 19 wallpaper-thumbs </dev/null >/dev/null 2>&1 &
       fi
     '';
   };
@@ -168,11 +186,21 @@ let
       fi
 
       if ! awww query >/dev/null 2>&1; then
-        awww-start --no-thumbs
+        awww-start --no-thumbs --no-restore
       fi
 
       if [[ "$target" == "All" ]]; then
-        awww img --transition-type none --resize crop --fill-color 191724 "$selected"
+        mapfile -t target_outputs < <(awww query --json 2>/dev/null | jq -r '.[][]?.name // empty' 2>/dev/null || true)
+        if (( ''${#target_outputs[@]} == 0 && ''${#outputs[@]} > 0 )); then
+          target_outputs=("''${outputs[@]}")
+        fi
+        if (( ''${#target_outputs[@]} > 0 )); then
+          for out in "''${target_outputs[@]}"; do
+            awww img --transition-type none --resize crop --fill-color 191724 --outputs "$out" "$selected"
+          done
+        else
+          awww img --transition-type none --resize crop --fill-color 191724 "$selected"
+        fi
       else
         awww img --transition-type none --resize crop --fill-color 191724 --outputs "$target" "$selected"
       fi
@@ -211,12 +239,12 @@ let
     '';
   };
 in
-pkgs.symlinkJoin {
-  name = "awww-wrapped";
-  paths = [
-    pkgs.awww
-    wallpaperThumbs
-    awwwStart
-    wallpaperPicker
-  ];
-}
+  pkgs.symlinkJoin {
+    name = "awww-wrapped";
+    paths = [
+      pkgs.awww
+      wallpaperThumbs
+      awwwStart
+      wallpaperPicker
+    ];
+  }

@@ -17,7 +17,7 @@ PanelWindow {
     readonly property bool isPopupHost: activePopup !== "" && activePopupScreen === bar.screen
     readonly property bool anyPopupOpen: activePopup !== ""
     readonly property int sideMaxWidth: Math.max(0, Math.floor((bar.width - clock.implicitWidth) / 2 - 16))
-    readonly property int dynamicLabelMaxWidth: Math.max(44, Math.min(110, Math.floor((sideMaxWidth - 360) / 2)))
+    readonly property int dynamicLabelMaxWidth: Math.max(44, Math.min(110, Math.floor((sideMaxWidth - 400) / 2)))
 
     Component.onDestruction: {
         if (bar.isPopupHost)

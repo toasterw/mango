@@ -2,8 +2,7 @@
   pkgs,
   wrappers,
   hyprlock,
-}:
-let
+}: let
   wlopm = "${pkgs.wlopm}/bin/wlopm";
   pgrep = "${pkgs.procps}/bin/pgrep";
   id = "${pkgs.coreutils}/bin/id";
@@ -18,10 +17,6 @@ let
     ];
     text = ''
       uid=$(id -u)
-      if pgrep -U "$uid" -x hyprlock >/dev/null; then
-        exit 0
-      fi
-
       if [[ -n "''${XDG_RUNTIME_DIR:-}" && -d "''${XDG_RUNTIME_DIR}" ]]; then
         lock_dir="''${XDG_RUNTIME_DIR}"
       else
@@ -30,7 +25,7 @@ let
       fi
 
       exec 9>"''${lock_dir}/hyprlock.lock"
-      if ! flock -n 9; then
+      if ! flock -w 5 9; then
         exit 0
       fi
 
@@ -59,28 +54,28 @@ let
 
   lockCmd = "${lockScript}/bin/swayidle-lock";
 in
-wrappers.wrappers.swayidle.wrap {
-  inherit pkgs;
-  timeouts = [
-    {
-      timeout = 30;
-      command = "${isLocked} && ${wlopm} --off '*'";
-      resumeCommand = "${isLocked} && ${wlopm} --on '*'";
-    }
-    {
-      timeout = 120;
-      command = "${wlopm} --off '*'";
-      resumeCommand = "${wlopm} --on '*'";
-    }
-    {
-      timeout = 150;
-      command = lockCmd;
-    }
-  ];
-  events = {
-    before-sleep = lockCmd;
-    after-resume = "${wlopm} --on '*'";
-    lock = lockCmd;
-    unlock = "${wlopm} --on '*'";
-  };
-}
+  wrappers.wrappers.swayidle.wrap {
+    inherit pkgs;
+    timeouts = [
+      {
+        timeout = 30;
+        command = "${isLocked} && ${wlopm} --off '*'";
+        resumeCommand = "${wlopm} --on '*'";
+      }
+      {
+        timeout = 120;
+        command = "${wlopm} --off '*'";
+        resumeCommand = "${wlopm} --on '*'";
+      }
+      {
+        timeout = 150;
+        command = lockCmd;
+      }
+    ];
+    events = {
+      before-sleep = lockCmd;
+      after-resume = "${wlopm} --on '*'";
+      lock = lockCmd;
+      unlock = "${wlopm} --on '*'";
+    };
+  }

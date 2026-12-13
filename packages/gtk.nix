@@ -7,8 +7,7 @@
     pkgs.bibata-cursors
     pkgs.whitesur-cursors
   ],
-}:
-let
+}: let
   theme = {
     gtk = "rose-pine";
     icon = "rose-pine";
@@ -30,101 +29,101 @@ let
     dontBuild = true;
 
     installPhase = ''
-      runHook preInstall
+            runHook preInstall
 
-      mkdir -p "$out/share/themes/${theme.gtk}"
+            mkdir -p "$out/share/themes/${theme.gtk}"
 
-      gtk3_dir=$(find . -maxdepth 3 -type d \( -name 'rose-pine-gtk' -o -name 'rose-pine' \) -exec test -d '{}/gtk-3.0' \; -print -quit)
-      if [ -z "$gtk3_dir" ]; then
-        echo "ERROR: could not locate rose-pine GTK3 theme directory in source:" >&2
-        find . -maxdepth 3 >&2
-        exit 1
-      fi
-      # Copy only GTK 3 theme files (skipping legacy GTK 2, GTK 4, and unrelated DE themes
-      # such as cinnamon/metacity/openbox/unity/xfwm4).
-      for entry in gtk-3.0 gtk-3.20 assets index.theme; do
-        if [ -e "$gtk3_dir/$entry" ]; then
-          cp -r "$gtk3_dir/$entry" "$out/share/themes/${theme.gtk}/"
-        fi
-      done
+            gtk3_dir=$(find . -maxdepth 3 -type d \( -name 'rose-pine-gtk' -o -name 'rose-pine' \) -exec test -d '{}/gtk-3.0' \; -print -quit)
+            if [ -z "$gtk3_dir" ]; then
+              echo "ERROR: could not locate rose-pine GTK3 theme directory in source:" >&2
+              find . -maxdepth 3 >&2
+              exit 1
+            fi
+            # Copy only GTK 3 theme files (skipping legacy GTK 2, GTK 4, and unrelated DE themes
+            # such as cinnamon/metacity/openbox/unity/xfwm4).
+            for entry in gtk-3.0 gtk-3.20 assets index.theme; do
+              if [ -e "$gtk3_dir/$entry" ]; then
+                cp -r "$gtk3_dir/$entry" "$out/share/themes/${theme.gtk}/"
+              fi
+            done
 
-      mkdir -p "$out/share/rose-pine-gtk4"
-      gtk4_css=$(find . -maxdepth 4 -type f \( -path '*/gtk4/*rose-pine.css' -o -path '*/gtk4/*rose-pine-gtk.css' -o -path '*/rose-pine*/gtk-4.0/gtk.css' \) ! -name '*moon*' ! -name '*dawn*' -print -quit)
-      if [ -z "$gtk4_css" ]; then
-        echo "ERROR: could not locate rose-pine GTK4 CSS in source:" >&2
-        find . -maxdepth 4 >&2
-        exit 1
-      fi
-      cp "$gtk4_css" "$out/share/rose-pine-gtk4/gtk.css"
-      gtk4_dir=$(dirname "$gtk4_css")
-      if [ -d "$gtk4_dir/assets" ]; then
-        cp -r "$gtk4_dir/assets" "$out/share/rose-pine-gtk4/"
-      fi
+            mkdir -p "$out/share/rose-pine-gtk4"
+            gtk4_css=$(find . -maxdepth 4 -type f \( -path '*/gtk4/*rose-pine.css' -o -path '*/gtk4/*rose-pine-gtk.css' -o -path '*/rose-pine*/gtk-4.0/gtk.css' \) ! -name '*moon*' ! -name '*dawn*' -print -quit)
+            if [ -z "$gtk4_css" ]; then
+              echo "ERROR: could not locate rose-pine GTK4 CSS in source:" >&2
+              find . -maxdepth 4 >&2
+              exit 1
+            fi
+            cp "$gtk4_css" "$out/share/rose-pine-gtk4/gtk.css"
+            gtk4_dir=$(dirname "$gtk4_css")
+            if [ -d "$gtk4_dir/assets" ]; then
+              cp -r "$gtk4_dir/assets" "$out/share/rose-pine-gtk4/"
+            fi
 
-      # Complement upstream 2022 rose-pine/gtk4 CSS with Libadwaita 1.4+ sidebar/dialog/CSS-var tokens
-      cat >> "$out/share/rose-pine-gtk4/gtk.css" <<'EOF'
+            # Complement upstream 2022 rose-pine/gtk4 CSS with Libadwaita 1.4+ sidebar/dialog/CSS-var tokens
+            cat >> "$out/share/rose-pine-gtk4/gtk.css" <<'EOF'
 
-@define-color sidebar_bg_color #1f1d2e;
-@define-color sidebar_fg_color #e0def4;
-@define-color sidebar_backdrop_color #191724;
-@define-color sidebar_shade_color rgba(0, 0, 0, 0.25);
+      @define-color sidebar_bg_color #1f1d2e;
+      @define-color sidebar_fg_color #e0def4;
+      @define-color sidebar_backdrop_color #191724;
+      @define-color sidebar_shade_color rgba(0, 0, 0, 0.25);
 
-@define-color secondary_sidebar_bg_color #1f1d2e;
-@define-color secondary_sidebar_fg_color #e0def4;
-@define-color secondary_sidebar_backdrop_color #191724;
-@define-color secondary_sidebar_shade_color rgba(0, 0, 0, 0.25);
+      @define-color secondary_sidebar_bg_color #1f1d2e;
+      @define-color secondary_sidebar_fg_color #e0def4;
+      @define-color secondary_sidebar_backdrop_color #191724;
+      @define-color secondary_sidebar_shade_color rgba(0, 0, 0, 0.25);
 
-@define-color dialog_bg_color #1f1d2e;
-@define-color dialog_fg_color #e0def4;
+      @define-color dialog_bg_color #1f1d2e;
+      @define-color dialog_fg_color #e0def4;
 
-@define-color thumbnail_bg_color #1f1d2e;
-@define-color thumbnail_fg_color #e0def4;
+      @define-color thumbnail_bg_color #1f1d2e;
+      @define-color thumbnail_fg_color #e0def4;
 
-:root {
-  --accent-bg-color: #c4a7e7;
-  --accent-fg-color: #191724;
-  --accent-color: #c4a7e7;
-  --destructive-bg-color: #eb6f92;
-  --destructive-fg-color: #191724;
-  --destructive-color: #eb6f92;
-  --success-bg-color: #9ccfd8;
-  --success-fg-color: #191724;
-  --success-color: #9ccfd8;
-  --warning-bg-color: #f6c177;
-  --warning-fg-color: #191724;
-  --warning-color: #f6c177;
-  --error-bg-color: #eb6f92;
-  --error-fg-color: #191724;
-  --error-color: #eb6f92;
-  --window-bg-color: #191724;
-  --window-fg-color: #e0def4;
-  --view-bg-color: #191724;
-  --view-fg-color: #e0def4;
-  --headerbar-bg-color: #191724;
-  --headerbar-fg-color: #e0def4;
-  --headerbar-backdrop-color: #191724;
-  --sidebar-bg-color: #1f1d2e;
-  --sidebar-fg-color: #e0def4;
-  --sidebar-backdrop-color: #191724;
-  --secondary-sidebar-bg-color: #1f1d2e;
-  --secondary-sidebar-fg-color: #e0def4;
-  --secondary-sidebar-backdrop-color: #191724;
-  --card-bg-color: #1f1d2e;
-  --card-fg-color: #e0def4;
-  --dialog-bg-color: #1f1d2e;
-  --dialog-fg-color: #e0def4;
-  --popover-bg-color: #26233a;
-  --popover-fg-color: #e0def4;
-  --thumbnail-bg-color: #1f1d2e;
-  --thumbnail-fg-color: #e0def4;
-}
-EOF
+      :root {
+        --accent-bg-color: #c4a7e7;
+        --accent-fg-color: #191724;
+        --accent-color: #c4a7e7;
+        --destructive-bg-color: #eb6f92;
+        --destructive-fg-color: #191724;
+        --destructive-color: #eb6f92;
+        --success-bg-color: #9ccfd8;
+        --success-fg-color: #191724;
+        --success-color: #9ccfd8;
+        --warning-bg-color: #f6c177;
+        --warning-fg-color: #191724;
+        --warning-color: #f6c177;
+        --error-bg-color: #eb6f92;
+        --error-fg-color: #191724;
+        --error-color: #eb6f92;
+        --window-bg-color: #191724;
+        --window-fg-color: #e0def4;
+        --view-bg-color: #191724;
+        --view-fg-color: #e0def4;
+        --headerbar-bg-color: #191724;
+        --headerbar-fg-color: #e0def4;
+        --headerbar-backdrop-color: #191724;
+        --sidebar-bg-color: #1f1d2e;
+        --sidebar-fg-color: #e0def4;
+        --sidebar-backdrop-color: #191724;
+        --secondary-sidebar-bg-color: #1f1d2e;
+        --secondary-sidebar-fg-color: #e0def4;
+        --secondary-sidebar-backdrop-color: #191724;
+        --card-bg-color: #1f1d2e;
+        --card-fg-color: #e0def4;
+        --dialog-bg-color: #1f1d2e;
+        --dialog-fg-color: #e0def4;
+        --popover-bg-color: #26233a;
+        --popover-fg-color: #e0def4;
+        --thumbnail-bg-color: #1f1d2e;
+        --thumbnail-fg-color: #e0def4;
+      }
+      EOF
 
-      if [ -f "$out/share/themes/${theme.gtk}/index.theme" ]; then
-        sed -i 's/^GtkTheme=.*/GtkTheme=${theme.gtk}/' "$out/share/themes/${theme.gtk}/index.theme"
-      fi
+            if [ -f "$out/share/themes/${theme.gtk}/index.theme" ]; then
+              sed -i 's/^GtkTheme=.*/GtkTheme=${theme.gtk}/' "$out/share/themes/${theme.gtk}/index.theme"
+            fi
 
-      runHook postInstall
+            runHook postInstall
     '';
   };
 
@@ -194,11 +193,15 @@ EOF
 
     read_saved_cursor() {
       [[ -f "$cursor_conf" ]] || return 0
-      local line
+      local line val
       while IFS= read -r line || [[ -n "$line" ]]; do
-        if [[ "$line" =~ ^[[:space:]]*cursor_theme[[:space:]]*=[[:space:]]*([^[:space:]#]+) ]]; then
-          printf '%s\n' "''${BASH_REMATCH[1]}"
-          return 0
+        if [[ "$line" =~ ^[[:space:]]*cursor_theme[[:space:]]*=[[:space:]]*([^#]+) ]]; then
+          val="''${BASH_REMATCH[1]}"
+          val="''${val%"''${val##*[![:space:]]}"}"
+          if [[ -n "$val" ]]; then
+            printf '%s\n' "$val"
+            return 0
+          fi
         fi
       done < "$cursor_conf"
     }
@@ -329,13 +332,24 @@ EOF
         done
         [[ -n "$cursor_file" ]] || return 1
 
+        local real_cursor path_hash
+        real_cursor=$(readlink -f "$cursor_file" 2>/dev/null || printf '%s' "$cursor_file")
+        read -r path_hash _ < <(printf '%s' "$real_cursor" | sha256sum)
         local key="''${name//\//__}"
-        local cache_png="''${cache_dir}/''${key}.png"
+        local cache_png="''${cache_dir}/''${key}-''${path_hash:0:16}.png"
 
-        if [[ ! -f "$cache_png" || "$cursor_file" -nt "$cache_png" ]]; then
-          local tmpdir
+        if [[ ! -f "$cache_png" || "$real_cursor" -nt "$cache_png" ]]; then
+          local tmpdir tmp_out xcur_pid=""
           tmpdir=$(mktemp -d)
-          if xcur2png -d "$tmpdir" -c "''${tmpdir}/cursor.conf" "$cursor_file" >/dev/null 2>&1; then
+          tmp_out="''${cache_png}.tmp.''${BASHPID}"
+          trap '[[ -n "''${xcur_pid:-}" ]] && kill "$xcur_pid" 2>/dev/null || true; rm -rf -- "''${tmpdir:-}" "''${tmp_out:-}"' EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+
+          xcur2png -d "$tmpdir" -c "''${tmpdir}/cursor.conf" "$cursor_file" >/dev/null 2>&1 &
+          xcur_pid=$!
+          if wait "$xcur_pid"; then
+            xcur_pid=""
             local best_png=""
             local best_diff=999999
             local size png_path diff
@@ -351,11 +365,14 @@ EOF
             done < "''${tmpdir}/cursor.conf"
 
             if [[ -n "$best_png" ]]; then
-              cp -f "$best_png" "''${cache_png}.tmp.$$"
-              mv -f "''${cache_png}.tmp.$$" "$cache_png"
+              cp -f "$best_png" "$tmp_out"
+              mv -f "$tmp_out" "$cache_png"
             fi
+          else
+            xcur_pid=""
           fi
-          rm -rf "$tmpdir"
+          rm -rf -- "$tmpdir" "$tmp_out"
+          trap - EXIT INT TERM
         fi
 
         if [[ -f "$cache_png" ]]; then
@@ -488,16 +505,16 @@ EOF
     '';
   };
 in
-pkgs.symlinkJoin {
-  name = "rose-pine-gtk-bundle";
-  paths = [
-    rosePineGtkTheme
-    pkgs.rose-pine-icon-theme
-    cursorBundle
-    gtkThemeApply
-    cursorPicker
-  ];
-  passthru = {
-    inherit theme cursorPackages;
-  };
-}
+  pkgs.symlinkJoin {
+    name = "rose-pine-gtk-bundle";
+    paths = [
+      rosePineGtkTheme
+      pkgs.rose-pine-icon-theme
+      cursorBundle
+      gtkThemeApply
+      cursorPicker
+    ];
+    passthru = {
+      inherit theme cursorPackages cursorBundle;
+    };
+  }
