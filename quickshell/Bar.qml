@@ -17,7 +17,6 @@ PanelWindow {
     readonly property bool isPopupHost: activePopup !== "" && activePopupScreen === bar.screen
     readonly property bool anyPopupOpen: activePopup !== ""
     readonly property int sideMaxWidth: Math.max(0, Math.floor((bar.width - clock.implicitWidth) / 2 - 16))
-    readonly property int dynamicLabelMaxWidth: Math.max(44, Math.min(110, Math.floor((sideMaxWidth - 400) / 2)))
 
     Component.onDestruction: {
         if (bar.isPopupHost)
@@ -83,7 +82,6 @@ PanelWindow {
             Components.Network {
                 barWindow: bar
                 popupOpen: bar.isPopupHost && bar.activePopup === "network"
-                maxLabelWidth: bar.dynamicLabelMaxWidth
                 onToggleRequested: bar.togglePopupRequested("network")
                 onCloseRequested: bar.closePopupRequested("network")
             }
@@ -91,7 +89,6 @@ PanelWindow {
             Components.Bluetooth {
                 barWindow: bar
                 popupOpen: bar.isPopupHost && bar.activePopup === "bluetooth"
-                maxLabelWidth: bar.dynamicLabelMaxWidth
                 onToggleRequested: bar.togglePopupRequested("bluetooth")
             }
 

@@ -2,6 +2,7 @@
   pkgs,
   wrappers,
   hyprlock,
+  swayosd,
 }:
 wrappers.wrappers.quickshell.wrap {
   inherit pkgs;
@@ -9,6 +10,10 @@ wrappers.wrappers.quickshell.wrap {
   runtimePkgs = [
     {
       data = hyprlock;
+      prefix = true;
+    }
+    {
+      data = swayosd;
       prefix = true;
     }
     pkgs.bash

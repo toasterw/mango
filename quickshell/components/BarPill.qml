@@ -10,7 +10,7 @@ Rectangle {
     property color normalColor: Theme.surface
     property color hoverColor: Theme.surfaceHover
     property color activeColor: Theme.accentDark
-    property int horizontalPadding: 7
+    property int horizontalPadding: 6
     property int acceptedButtons: Qt.LeftButton
     property alias spacing: row.spacing
     readonly property alias hovered: mouse.containsMouse
@@ -19,7 +19,7 @@ Rectangle {
     signal clicked(var mouseEvent)
     signal wheeled(var wheelEvent)
 
-    implicitWidth: row.implicitWidth + horizontalPadding * 2
+    implicitWidth: Math.max(26, row.implicitWidth + horizontalPadding * 2)
     implicitHeight: 24
     radius: Theme.radius
     color: active

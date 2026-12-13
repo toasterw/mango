@@ -28,7 +28,7 @@
         hyprlock = import ./packages/hyprlock.nix {inherit pkgs;};
         swayidle = import ./packages/swayidle.nix (commonArgs // {inherit hyprlock;});
         swayosd = import ./packages/swayosd.nix commonArgs;
-        quickshell = import ./packages/quickshell.nix (commonArgs // {inherit hyprlock;});
+        quickshell = import ./packages/quickshell.nix (commonArgs // {inherit hyprlock swayosd;});
         awww = import ./packages/awww.nix {inherit pkgs rofi;};
         gtk = pkgs.callPackage ./packages/gtk.nix {inherit rofi;};
 

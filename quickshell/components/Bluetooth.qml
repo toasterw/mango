@@ -8,7 +8,6 @@ Item {
 
     property var barWindow: null
     property bool popupOpen: false
-    property int maxLabelWidth: 110
     signal toggleRequested()
 
     function stopDiscovering() {
@@ -50,18 +49,6 @@ Item {
         return "󰂯"
     }
 
-    readonly property string labelText: {
-        if (!adapter)
-            return "N/A"
-        if (!btEnabled)
-            return "Off"
-        if (connectedDevices.length === 1)
-            return connectedDevices[0].name || connectedDevices[0].deviceName || connectedDevices[0].address
-        if (connectedDevices.length > 1)
-            return connectedDevices.length + " connected"
-        return "On"
-    }
-
     BarPill {
         id: pill
         active: root.popupOpen
@@ -73,12 +60,6 @@ Item {
             color: root.popupOpen
                 ? (root.btEnabled ? Theme.accentLight : Theme.fg)
                 : (root.btEnabled ? Theme.accent : Theme.fgMuted)
-        }
-
-        StyledText {
-            text: root.labelText
-            elide: Text.ElideRight
-            Layout.maximumWidth: root.maxLabelWidth
         }
     }
 

@@ -9,7 +9,6 @@ Item {
 
     property var barWindow: null
     property bool popupOpen: false
-    property int maxLabelWidth: 110
     signal toggleRequested()
     signal closeRequested()
 
@@ -91,16 +90,6 @@ Item {
         return signalIcon(activeWifiNetwork.signalStrength)
     }
 
-    readonly property string labelText: {
-        if (wiredConnected)
-            return "Eth"
-        if (!Networking.wifiEnabled)
-            return "Off"
-        if (activeWifiNetwork)
-            return activeWifiNetwork.name
-        return "Offline"
-    }
-
     BarPill {
         id: pill
         active: root.popupOpen
@@ -112,12 +101,6 @@ Item {
             color: root.popupOpen
                 ? ((root.wiredConnected || (Networking.wifiEnabled && root.activeWifiNetwork)) ? Theme.accentLight : Theme.fg)
                 : ((root.wiredConnected || (Networking.wifiEnabled && root.activeWifiNetwork)) ? Theme.accent : Theme.fgMuted)
-        }
-
-        StyledText {
-            text: root.labelText
-            elide: Text.ElideRight
-            Layout.maximumWidth: root.maxLabelWidth
         }
     }
 

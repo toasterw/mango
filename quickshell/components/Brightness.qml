@@ -22,7 +22,7 @@ Item {
 
     onPopupOpenChanged: {
         if (popupOpen)
-            BrightnessService.refresh()
+            BrightnessService.refreshBacklight()
     }
 
     onVisibleChanged: {
@@ -43,7 +43,7 @@ Item {
             if (!root.hasMonitors || wheel.angleDelta.y === 0)
                 return
             var delta = wheel.angleDelta.y > 0 ? 5 : -5
-            BrightnessService.adjustAll(delta)
+            BrightnessService.adjustAll(delta, !root.popupOpen)
         }
 
         StyledText {
@@ -52,11 +52,6 @@ Item {
             color: root.popupOpen
                 ? Theme.accentLight
                 : (root.hasMonitors ? Theme.accent : Theme.fgMuted)
-        }
-
-        StyledText {
-            text: root.hasMonitors ? (root.displayBrightness + "%") : "..."
-            color: root.hasMonitors ? Theme.fg : Theme.fgMuted
         }
     }
 
@@ -86,11 +81,30 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                StyledText {
-                    visible: BrightnessService.busy
-                    text: "Updating..."
-                    font.pixelSize: Theme.fontSize - 1
-                    color: Theme.fgMuted
+                // Manual refresh (re-detects displays & syncs DDC brightness)
+                Rectangle {
+                    implicitWidth: refreshLabel.implicitWidth + 12
+                    implicitHeight: 22
+                    radius: Theme.radius
+                    color: BrightnessService.busy
+                        ? Theme.accentDark
+                        : refreshMouse.containsMouse ? Theme.surfaceHover : Theme.surface
+
+                    StyledText {
+                        id: refreshLabel
+                        anchors.centerIn: parent
+                        text: BrightnessService.busy ? "Refreshing" : "Refresh"
+                        font.pixelSize: Theme.fontSize - 1
+                    }
+
+                    MouseArea {
+                        id: refreshMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: !BrightnessService.busy
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: BrightnessService.refresh()
+                    }
                 }
             }
 

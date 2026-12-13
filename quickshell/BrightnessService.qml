@@ -7,14 +7,14 @@ Singleton {
     id: service
 
     property bool initialized: false
-    readonly property bool busy: detectProc.running
+    readonly property bool busy: detectProc.running || _refreshQueued
     property string primaryConnector: ""
     property int barBrightness: -1
     property int monitorCount: 0
     property string backlightDevice: ""
     property int backlightMax: 0
 
-    // Internal mutable state (not bound by UI)
+    // Internal mutable state
     property bool _refreshQueued: false
     property string _activeWriteId: ""
     property var _pendingWrites: ({})
@@ -43,9 +43,13 @@ Singleton {
         barBrightness = monitors.get(0).brightness
     }
 
-    function refresh() {
+    function refreshBacklight() {
         if (backlightFile.path !== "")
             backlightFile.reload()
+    }
+
+    function refresh() {
+        refreshBacklight()
         if (detectProc.running)
             return
         if (writeProc.running || hasPendingWrites() || applyDebounce.running) {
@@ -79,6 +83,16 @@ Singleton {
         }
     }
 
+    function emitBrightnessOsd(pct) {
+        var clamped = Math.max(0, Math.min(100, Math.round(pct)))
+        Quickshell.execDetached([
+            "swayosd-client",
+            "--custom-icon", "display-brightness-symbolic",
+            "--custom-progress", (clamped / 100.0).toFixed(2),
+            "--custom-progress-text", clamped + "%"
+        ])
+    }
+
     function setMonitorBrightness(id, pct) {
         var clamped = Math.max(0, Math.min(100, Math.round(pct)))
         for (var i = 0; i < monitors.count; i++) {
@@ -95,7 +109,7 @@ Singleton {
         }
     }
 
-    function adjustAll(delta) {
+    function adjustAll(delta, emitOsd) {
         if (monitors.count === 0)
             return
         var anyChanged = false
@@ -112,6 +126,8 @@ Singleton {
             updateBarState()
             applyDebounce.restart()
         }
+        if (emitOsd !== false && barBrightness >= 0)
+            emitBrightnessOsd(barBrightness)
     }
 
     function findMonitor(id) {

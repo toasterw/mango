@@ -39,9 +39,4 @@ BarPill {
         font.pixelSize: Theme.iconSize
         color: root.statusColor
     }
-
-    StyledText {
-        text: root.pct + "%"
-        color: (root.pct <= 15 && !root.charging) ? Theme.red : Theme.fg
-    }
 }

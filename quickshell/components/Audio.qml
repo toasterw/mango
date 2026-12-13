@@ -4,6 +4,7 @@ import ".."
 PipewirePill {
     node: Pipewire.defaultAudioSink
     mixerCommand: ["pwvucontrol"]
+    osdFlag: "--output-volume"
     mutedIconColor: Theme.fgMuted
     iconForState: function(isMuted, pct) {
         if (isMuted || pct === 0) return "󰖁"

@@ -20,6 +20,11 @@ window#osd label {
   font-family: "Noto Sans", sans-serif;
 }
 
+window#osd label {
+  min-width: 52px;
+  font-feature-settings: "tnum" 1;
+}
+
 window#osd progressbar:disabled,
 window#osd image:disabled {
   opacity: 0.5;
@@ -27,6 +32,7 @@ window#osd image:disabled {
 
 window#osd progressbar,
 window#osd segmentedprogress {
+  min-width: 150px;
   min-height: 6px;
   border-radius: 999px;
   background: transparent;

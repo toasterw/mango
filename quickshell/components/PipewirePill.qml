@@ -7,6 +7,7 @@ BarPill {
 
     property var node: null
     property var mixerCommand: ["pwvucontrol"]
+    property string osdFlag: "--output-volume"
     property color mutedIconColor: Theme.fgMuted
     property var iconForState: function(isMuted, pct) { return "" }
 
@@ -18,32 +19,23 @@ BarPill {
     acceptedButtons: Qt.LeftButton | Qt.RightButton
 
     onClicked: function(ev) {
-        if (ev.button === Qt.RightButton) {
+        if (ev.button === Qt.LeftButton) {
             Quickshell.execDetached(root.mixerCommand)
-        } else if (root.hasNode) {
-            root.node.audio.muted = !root.node.audio.muted
+        } else if (ev.button === Qt.RightButton && root.hasNode) {
+            Quickshell.execDetached(["swayosd-client", root.osdFlag, "mute-toggle"])
         }
     }
 
     onWheeled: function(wheel) {
         if (!root.hasNode || wheel.angleDelta.y === 0)
             return
-        var step = 0.05
-        var delta = wheel.angleDelta.y > 0 ? step : -step
-        var next = Math.max(0.0, Math.min(1.0, root.volume + delta))
-        root.node.audio.volume = next
-        if (root.node.audio.muted && wheel.angleDelta.y > 0 && next > 0)
-            root.node.audio.muted = false
+        var action = wheel.angleDelta.y > 0 ? "raise" : "lower"
+        Quickshell.execDetached(["swayosd-client", root.osdFlag, action])
     }
 
     StyledText {
         text: root.iconForState(root.muted, root.volumePct)
         font.pixelSize: Theme.iconSize
         color: root.muted ? root.mutedIconColor : Theme.accent
-    }
-
-    StyledText {
-        text: root.muted ? "Mute" : (root.volumePct + "%")
-        color: root.muted ? Theme.fgMuted : Theme.fg
     }
 }
