@@ -30,7 +30,7 @@
         swayosd = import ./packages/swayosd.nix commonArgs;
         quickshell = import ./packages/quickshell.nix (commonArgs // {inherit hyprlock;});
         awww = import ./packages/awww.nix {inherit pkgs rofi;};
-        gtk = import ./packages/gtk.nix {inherit pkgs;};
+        gtk = pkgs.callPackage ./packages/gtk.nix {inherit rofi;};
 
         mango = import ./packages/mango.nix (
           commonArgs

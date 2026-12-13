@@ -10,6 +10,13 @@
   awww,
   gtk,
 }:
+let
+  cursorDefaultsConf = pkgs.writeText "mango-cursor-defaults.conf" ''
+    cursor_theme=${gtk.passthru.theme.cursor}
+    cursor_size=${toString gtk.passthru.theme.cursorSize}
+    source_optional=~/.local/state/mango/cursor.conf
+  '';
+in
 wrappers.wrappers.mangowc.wrap {
   inherit pkgs;
   env = {
@@ -29,10 +36,18 @@ wrappers.wrappers.mangowc.wrap {
       "${gtk}/share"
     ]
   ];
+  suffixVar = [
+    [
+      "XCURSOR_PATH"
+      ":"
+      "~/.local/share/icons:~/.icons:${gtk}/share/icons"
+    ]
+  ];
   sourcedFiles = pkgs.lib.mkBefore [
     ../mango/base.conf
     ../mango/binds.conf
     ../mango/rules.conf
+    cursorDefaultsConf
   ];
   runtimePkgs =
     map

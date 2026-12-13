@@ -1,13 +1,25 @@
 {
   pkgs,
+  rofi,
+  cursorTheme ? "Bibata-Modern-Classic",
+  cursorSize ? 24,
+  cursorPackages ? [
+    pkgs.bibata-cursors
+    pkgs.whitesur-cursors
+  ],
 }:
 let
   theme = {
     gtk = "rose-pine";
     icon = "rose-pine";
-    cursor = "BreezeX-RosePine-Linux";
-    cursorSize = 24;
+    cursor = cursorTheme;
+    inherit cursorSize;
     font = "Noto Sans 10";
+  };
+
+  cursorBundle = pkgs.symlinkJoin {
+    name = "mango-cursor-themes";
+    paths = cursorPackages;
   };
 
   rosePineGtkTheme = pkgs.stdenvNoCC.mkDerivation {
@@ -116,39 +128,119 @@ EOF
     '';
   };
 
-  settingsIniGtk3 = pkgs.writeText "gtk3-settings.ini" ''
-    [Settings]
-    gtk-theme-name=${theme.gtk}
-    gtk-icon-theme-name=${theme.icon}
-    gtk-cursor-theme-name=${theme.cursor}
-    gtk-cursor-theme-size=${toString theme.cursorSize}
-    gtk-font-name=${theme.font}
-    gtk-application-prefer-dark-theme=1
-  '';
+  cursorHelpers = ''
+    cursor_state_dir="''${HOME}/.local/state/mango"
+    cursor_conf="''${cursor_state_dir}/cursor.conf"
+    default_cursor_theme="${theme.cursor}"
+    default_cursor_size="${toString theme.cursorSize}"
 
-  # Omit gtk-theme-name for GTK 4 so Libadwaita keeps its built-in widget stylesheet
-  # and layers ~/.config/gtk-4.0/gtk.css color overrides cleanly on top.
-  settingsIniGtk4 = pkgs.writeText "gtk4-settings.ini" ''
-    [Settings]
-    gtk-icon-theme-name=${theme.icon}
-    gtk-cursor-theme-name=${theme.cursor}
-    gtk-cursor-theme-size=${toString theme.cursorSize}
-    gtk-font-name=${theme.font}
-    gtk-application-prefer-dark-theme=1
-  '';
+    icon_search_dirs() {
+      local -a candidates=(
+        "''${XDG_DATA_HOME:-''${HOME}/.local/share}/icons"
+        "''${HOME}/.icons"
+        "${cursorBundle}/share/icons"
+      )
+      if [[ -n "''${XDG_DATA_DIRS:-}" ]]; then
+        local IFS=':'
+        local -a xdg_dirs=()
+        read -r -a xdg_dirs <<< "''${XDG_DATA_DIRS}"
+        local d
+        for d in "''${xdg_dirs[@]}"; do
+          [[ -n "$d" ]] && candidates+=("''${d}/icons")
+        done
+      fi
+      candidates+=(
+        "/run/current-system/sw/share/icons"
+        "/usr/share/icons"
+      )
 
-  gtkThemeApply = pkgs.writeShellApplication {
-    name = "gtk-theme-apply";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.glib
-    ];
-    text = ''
-      config_home="''${XDG_CONFIG_HOME:-''${HOME}/.config}"
-      mkdir -p "''${config_home}/gtk-3.0" "''${config_home}/gtk-4.0"
+      local -A seen=()
+      local dir
+      for dir in "''${candidates[@]}"; do
+        if [[ -d "$dir" && -z "''${seen[$dir]:-}" ]]; then
+          seen["$dir"]=1
+          printf '%s\n' "$dir"
+        fi
+      done
+    }
 
-      ln -sfn "${settingsIniGtk3}" "''${config_home}/gtk-3.0/settings.ini"
-      ln -sfn "${settingsIniGtk4}" "''${config_home}/gtk-4.0/settings.ini"
+    find_cursor_theme_dir() {
+      local name="$1"
+      local dir
+      while IFS= read -r dir; do
+        if [[ -d "''${dir}/''${name}/cursors" ]]; then
+          printf '%s\n' "''${dir}/''${name}"
+          return 0
+        fi
+      done < <(icon_search_dirs)
+      return 1
+    }
+
+    list_cursor_themes() {
+      local -A seen=()
+      local dir entry name
+      while IFS= read -r dir; do
+        for entry in "''${dir}"/*; do
+          [[ -d "''${entry}/cursors" ]] || continue
+          name=$(basename "$entry")
+          [[ "$name" == "default" ]] && continue
+          if [[ -z "''${seen[$name]:-}" ]]; then
+            seen["$name"]=1
+            printf '%s\n' "$name"
+          fi
+        done
+      done < <(icon_search_dirs) | LC_ALL=C sort
+    }
+
+    read_saved_cursor() {
+      [[ -f "$cursor_conf" ]] || return 0
+      local line
+      while IFS= read -r line || [[ -n "$line" ]]; do
+        if [[ "$line" =~ ^[[:space:]]*cursor_theme[[:space:]]*=[[:space:]]*([^[:space:]#]+) ]]; then
+          printf '%s\n' "''${BASH_REMATCH[1]}"
+          return 0
+        fi
+      done < "$cursor_conf"
+    }
+
+    resolve_active_cursor() {
+      local saved
+      saved=$(read_saved_cursor)
+      if [[ -n "$saved" ]] && find_cursor_theme_dir "$saved" >/dev/null 2>&1; then
+        printf '%s\n' "$saved"
+      else
+        printf '%s\n' "$default_cursor_theme"
+      fi
+    }
+
+    write_atomic() {
+      local dest="$1"
+      local tmp="''${dest}.tmp.$$"
+      cat > "$tmp"
+      mv -f "$tmp" "$dest"
+    }
+
+    apply_gtk_and_cursor() {
+      local cursor_name="$1"
+      local cursor_size="''${2:-$default_cursor_size}"
+      local config_home="''${XDG_CONFIG_HOME:-''${HOME}/.config}"
+      local data_home="''${XDG_DATA_HOME:-''${HOME}/.local/share}"
+
+      mkdir -p "''${config_home}/gtk-3.0" "''${config_home}/gtk-4.0" "''${data_home}/icons/default"
+
+      printf '[Settings]\ngtk-theme-name=%s\ngtk-icon-theme-name=%s\ngtk-cursor-theme-name=%s\ngtk-cursor-theme-size=%s\ngtk-font-name=%s\ngtk-application-prefer-dark-theme=1\n' \
+        '${theme.gtk}' '${theme.icon}' "$cursor_name" "$cursor_size" '${theme.font}' \
+        | write_atomic "''${config_home}/gtk-3.0/settings.ini"
+
+      # Omit gtk-theme-name for GTK 4 so Libadwaita keeps its built-in widget stylesheet
+      # and layers ~/.config/gtk-4.0/gtk.css color overrides cleanly on top.
+      printf '[Settings]\ngtk-icon-theme-name=%s\ngtk-cursor-theme-name=%s\ngtk-cursor-theme-size=%s\ngtk-font-name=%s\ngtk-application-prefer-dark-theme=1\n' \
+        '${theme.icon}' "$cursor_name" "$cursor_size" '${theme.font}' \
+        | write_atomic "''${config_home}/gtk-4.0/settings.ini"
+
+      printf '[Icon Theme]\nName=Default\nComment=Default Cursor Theme\nInherits=%s\n' \
+        "$cursor_name" \
+        | write_atomic "''${data_home}/icons/default/index.theme"
 
       if [[ -f "${rosePineGtkTheme}/share/rose-pine-gtk4/gtk.css" ]]; then
         ln -sfn "${rosePineGtkTheme}/share/rose-pine-gtk4/gtk.css" "''${config_home}/gtk-4.0/gtk.css"
@@ -165,10 +257,234 @@ EOF
 
       gsettings set org.gnome.desktop.interface gtk-theme '${theme.gtk}' 2>/dev/null || true
       gsettings set org.gnome.desktop.interface icon-theme '${theme.icon}' 2>/dev/null || true
-      gsettings set org.gnome.desktop.interface cursor-theme '${theme.cursor}' 2>/dev/null || true
-      gsettings set org.gnome.desktop.interface cursor-size ${toString theme.cursorSize} 2>/dev/null || true
+      gsettings set org.gnome.desktop.interface cursor-theme "$cursor_name" 2>/dev/null || true
+      gsettings set org.gnome.desktop.interface cursor-size "$cursor_size" 2>/dev/null || true
       gsettings set org.gnome.desktop.interface font-name '${theme.font}' 2>/dev/null || true
       gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+
+      local xcursor_path="''${XCURSOR_PATH:-''${data_home}/icons:''${HOME}/.icons}"
+      case ":''${xcursor_path}:" in
+        *":${cursorBundle}/share/icons:"*) ;;
+        *) xcursor_path="''${xcursor_path}:${cursorBundle}/share/icons" ;;
+      esac
+
+      XCURSOR_THEME="$cursor_name" XCURSOR_SIZE="$cursor_size" XCURSOR_PATH="$xcursor_path" \
+        dbus-update-activation-environment --systemd XCURSOR_THEME XCURSOR_SIZE XCURSOR_PATH 2>/dev/null || true
+    }
+  '';
+
+  gtkThemeApply = pkgs.writeShellApplication {
+    name = "gtk-theme-apply";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.dbus
+      pkgs.glib
+      pkgs.mangowc
+    ];
+    text = ''
+      ${cursorHelpers}
+
+      saved=$(read_saved_cursor)
+      active=$(resolve_active_cursor)
+
+      # Drop stale override if a previously selected cursor theme was removed
+      if [[ -n "$saved" && "$saved" != "$active" ]]; then
+        rm -f "$cursor_conf"
+        mmsg dispatch reload_config >/dev/null 2>&1 || true
+      fi
+
+      apply_gtk_and_cursor "$active" "$default_cursor_size"
+    '';
+  };
+
+  cursorPicker = pkgs.writeShellApplication {
+    name = "cursor-picker";
+    runtimeInputs = [
+      rofi
+      pkgs.coreutils
+      pkgs.dbus
+      pkgs.glib
+      pkgs.libnotify
+      pkgs.mangowc
+      pkgs.xcur2png
+    ];
+    text = ''
+      ${cursorHelpers}
+
+      cache_dir="''${XDG_CACHE_HOME:-''${HOME}/.cache}/cursor-picker"
+      mkdir -p "$cache_dir"
+
+      preview_for_theme() {
+        local name="$1"
+        local theme_dir
+        theme_dir=$(find_cursor_theme_dir "$name") || return 1
+
+        local cursor_file=""
+        local candidate
+        for candidate in left_ptr default arrow top_left_arrow; do
+          if [[ -f "''${theme_dir}/cursors/''${candidate}" ]]; then
+            cursor_file="''${theme_dir}/cursors/''${candidate}"
+            break
+          fi
+        done
+        [[ -n "$cursor_file" ]] || return 1
+
+        local key="''${name//\//__}"
+        local cache_png="''${cache_dir}/''${key}.png"
+
+        if [[ ! -f "$cache_png" || "$cursor_file" -nt "$cache_png" ]]; then
+          local tmpdir
+          tmpdir=$(mktemp -d)
+          if xcur2png -d "$tmpdir" -c "''${tmpdir}/cursor.conf" "$cursor_file" >/dev/null 2>&1; then
+            local best_png=""
+            local best_diff=999999
+            local size png_path diff
+            while read -r size _ _ png_path _; do
+              [[ "$size" =~ ^[0-9]+$ ]] || continue
+              [[ -f "$png_path" ]] || png_path="''${tmpdir}/''${png_path}"
+              [[ -f "$png_path" ]] || continue
+              diff=$(( size > 32 ? size - 32 : 32 - size ))
+              if (( diff < best_diff )); then
+                best_diff=$diff
+                best_png="$png_path"
+              fi
+            done < "''${tmpdir}/cursor.conf"
+
+            if [[ -n "$best_png" ]]; then
+              cp -f "$best_png" "''${cache_png}.tmp.$$"
+              mv -f "''${cache_png}.tmp.$$" "$cache_png"
+            fi
+          fi
+          rm -rf "$tmpdir"
+        fi
+
+        if [[ -f "$cache_png" ]]; then
+          printf '%s\n' "$cache_png"
+          return 0
+        fi
+        return 1
+      }
+
+      select_cursor() {
+        local chosen="$1"
+        if ! find_cursor_theme_dir "$chosen" >/dev/null 2>&1; then
+          printf 'cursor-picker: cursor theme %s not found\n' "$chosen" >&2
+          exit 1
+        fi
+
+        mkdir -p "$cursor_state_dir"
+        printf '# Managed by cursor-picker (run cursor-picker --reset to restore Nix default)\ncursor_theme=%s\n' \
+          "$chosen" \
+          | write_atomic "$cursor_conf"
+
+        apply_gtk_and_cursor "$chosen" "$default_cursor_size"
+        mmsg dispatch reload_config >/dev/null 2>&1 || true
+
+        if [[ -t 1 ]]; then
+          printf 'Cursor theme set to %s\n' "$chosen"
+        else
+          notify-send "Cursor Theme" "Switched to ''${chosen}" 2>/dev/null || true
+        fi
+      }
+
+      usage() {
+        printf '%s\n' \
+          'Usage: cursor-picker [OPTIONS | THEME]' \
+          "" \
+          'Switch cursor themes live across MangoWC, GTK 3/4, and Xcursor.' \
+          "" \
+          'Options:' \
+          '  -l, --list       List installed cursor themes' \
+          '      --current    Print the currently active cursor theme' \
+          '      --set THEME  Switch directly to THEME without opening rofi' \
+          '      --reset      Remove override and restore declarative Nix default' \
+          '  -h, --help       Show this help message'
+      }
+
+      case "''${1:-}" in
+        -h|--help)
+          usage
+          exit 0
+          ;;
+        -l|--list)
+          list_cursor_themes
+          exit 0
+          ;;
+        --current)
+          resolve_active_cursor
+          exit 0
+          ;;
+        --reset)
+          rm -f "$cursor_conf"
+          apply_gtk_and_cursor "$default_cursor_theme" "$default_cursor_size"
+          mmsg dispatch reload_config >/dev/null 2>&1 || true
+          if [[ -t 1 ]]; then
+            printf 'Cursor theme reset to default (%s)\n' "$default_cursor_theme"
+          else
+            notify-send "Cursor Theme" "Reset to default (''${default_cursor_theme})" 2>/dev/null || true
+          fi
+          exit 0
+          ;;
+        --set)
+          if [[ -z "''${2:-}" ]]; then
+            printf 'cursor-picker: --set requires a theme name\n' >&2
+            exit 1
+          fi
+          select_cursor "$2"
+          exit 0
+          ;;
+        "")
+          ;;
+        -*)
+          printf 'cursor-picker: unknown option %s\n' "$1" >&2
+          usage >&2
+          exit 1
+          ;;
+        *)
+          select_cursor "$1"
+          exit 0
+          ;;
+      esac
+
+      mapfile -t themes < <(list_cursor_themes)
+      if (( ''${#themes[@]} == 0 )); then
+        notify-send "Cursor Picker" "No cursor themes found" 2>/dev/null || true
+        exit 0
+      fi
+
+      active=$(resolve_active_cursor)
+      active_idx=-1
+      for i in "''${!themes[@]}"; do
+        if [[ "''${themes[$i]}" == "$active" ]]; then
+          active_idx=$i
+          break
+        fi
+      done
+
+      rofi_args=(
+        -dmenu
+        -i
+        -no-custom
+        -show-icons
+        -format i
+        -p "Cursor"
+      )
+      if (( active_idx >= 0 )); then
+        rofi_args+=(-a "$active_idx" -selected-row "$active_idx")
+      fi
+
+      idx=$(
+        for theme_name in "''${themes[@]}"; do
+          if icon=$(preview_for_theme "$theme_name"); then
+            printf '%s\0icon\x1f%s\n' "$theme_name" "$icon"
+          else
+            printf '%s\n' "$theme_name"
+          fi
+        done | rofi "''${rofi_args[@]}"
+      ) || exit 0
+
+      [[ "$idx" =~ ^[0-9]+$ ]] && (( idx < ''${#themes[@]} )) || exit 0
+      select_cursor "''${themes[$idx]}"
     '';
   };
 in
@@ -177,10 +493,11 @@ pkgs.symlinkJoin {
   paths = [
     rosePineGtkTheme
     pkgs.rose-pine-icon-theme
-    pkgs.rose-pine-cursor
+    cursorBundle
     gtkThemeApply
+    cursorPicker
   ];
   passthru = {
-    inherit theme;
+    inherit theme cursorPackages;
   };
 }
