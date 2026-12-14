@@ -18,8 +18,7 @@ Singleton {
     readonly property color yellow: "#f6c177"
     readonly property color red: "#eb6f92"
 
-    // Typography & geometry (bar keeps JetBrainsMono Nerd Font)
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
+    readonly property string fontFamily: "JetBrainsMono Nerd Font Propo"
     readonly property int fontSize: 12
     readonly property int iconSize: 14
     readonly property int barHeight: 34

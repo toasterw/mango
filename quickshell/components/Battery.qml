@@ -35,6 +35,9 @@ BarPill {
     interactive: false
 
     StyledText {
+        anchors.fill: parent
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
         text: root.iconText
         font.pixelSize: Theme.iconSize
         color: root.statusColor

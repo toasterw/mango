@@ -68,12 +68,13 @@ Item {
         active: root.popupOpen
         hoverColor: Theme.red
         activeColor: Theme.red
-        horizontalPadding: 6
-        implicitWidth: 26
 
         onClicked: root.toggleRequested()
 
         StyledText {
+            anchors.fill: parent
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             text: "󰐥"
             font.pixelSize: Theme.iconSize
             color: (root.popupOpen || pill.hovered) ? Theme.bg : Theme.red

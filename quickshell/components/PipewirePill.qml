@@ -34,6 +34,9 @@ BarPill {
     }
 
     StyledText {
+        anchors.fill: parent
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
         text: root.iconForState(root.muted, root.volumePct)
         font.pixelSize: Theme.iconSize
         color: root.muted ? root.mutedIconColor : Theme.accent

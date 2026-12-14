@@ -59,7 +59,7 @@ PanelWindow {
         date: bar.clockDate
     }
 
-    // Right: Network, Bluetooth, Audio, Microphone, Brightness, Battery (if present), Logout
+    // Right: SystemTray, Network, Bluetooth, Audio, Microphone, Brightness, Battery (if present), Logout
     Item {
         id: rightContainer
         anchors {
@@ -78,6 +78,19 @@ PanelWindow {
                 verticalCenter: parent.verticalCenter
             }
             spacing: 6
+
+            Components.SystemTray {
+                id: systemTray
+                onDismissPopupsRequested: bar.closePopupRequested("")
+            }
+
+            Rectangle {
+                visible: systemTray.visible
+                implicitWidth: 1
+                implicitHeight: 14
+                color: Theme.border
+                opacity: 0.6
+            }
 
             Components.Network {
                 barWindow: bar
